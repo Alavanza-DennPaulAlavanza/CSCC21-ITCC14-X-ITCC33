@@ -1,47 +1,52 @@
 // Store services retrieved from the backend.
 let waterServices = [];
 let laundryServices = [];
+let laundryProducts = [];
 
 function switchView(viewId, event) {
-            document.querySelectorAll('.panel-section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.panel-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => btn.classList.remove('active'));
 
-            document.getElementById(viewId).classList.add('active');
-            if (event && event.currentTarget) {
-                event.currentTarget.classList.add('active');
-            }
+    document.getElementById(viewId).classList.add('active');
+    if (event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
 
-            const titles = {
-                'choose-service': ['HOME', 'Select your service, fill out order details, and track your requests.'],
-                'order-tracker': ['Track Order Status', 'Monitor active water orders and laundry turnaround states.'],
-                'account-settings': ['Account Settings', 'Manage your profile and account preferences.']
-            };
-            document.getElementById('header-title').innerText = titles[viewId][0];
-            document.getElementById('header-desc').innerText = titles[viewId][1];
-        }
+    const titles = {
+        'choose-service': ['HOME', 'Select your service, fill out order details, and track your requests.'],
+        'order-tracker': ['Track Order Status', 'Monitor active water orders and laundry turnaround states.'],
+        'account-settings': ['Account Settings', 'Manage your profile and account preferences.']
+    };
+    document.getElementById('header-title').innerText = titles[viewId][0];
+    document.getElementById('header-desc').innerText = titles[viewId][1];
 
-        function selectServiceTab(type) {
-            const promptBox = document.getElementById('no-service-prompt');
-            if (promptBox) {
-                promptBox.style.display = 'none';
-            }
+    if (viewId === 'order-tracker') {
+        loadCustomerOrders();
+    }
+}
 
-            document.getElementById('tab-water-btn').classList.remove('active');
-            document.getElementById('tab-laundry-btn').classList.remove('active');
+function selectServiceTab(type) {
+    const promptBox = document.getElementById('no-service-prompt');
+    if (promptBox) {
+        promptBox.style.display = 'none';
+    }
 
-            document.getElementById('water-form-content').classList.remove('active');
-            document.getElementById('laundry-form-content').classList.remove('active');
+    document.getElementById('tab-water-btn').classList.remove('active');
+    document.getElementById('tab-laundry-btn').classList.remove('active');
 
-            if (type === 'water') {
-                document.getElementById('tab-water-btn').classList.add('active');
-                document.getElementById('water-form-content').classList.add('active');
-            } else if (type === 'laundry') {
-                document.getElementById('tab-laundry-btn').classList.add('active');
-                document.getElementById('laundry-form-content').classList.add('active');
-            }
-        }
+    document.getElementById('water-form-content').classList.remove('active');
+    document.getElementById('laundry-form-content').classList.remove('active');
 
-        
+    if (type === 'water') {
+        document.getElementById('tab-water-btn').classList.add('active');
+        document.getElementById('water-form-content').classList.add('active');
+    } else if (type === 'laundry') {
+        document.getElementById('tab-laundry-btn').classList.add('active');
+        document.getElementById('laundry-form-content').classList.add('active');
+    }
+}
+
+
 
 function toggleSchedule(service) {
     if (service === 'water') {
@@ -72,7 +77,7 @@ function toggleSchedule(service) {
         if (pickupBox) {
             pickupBox.style.display =
                 arrangement === 'home_pickup_return_delivery' ||
-                arrangement === 'home_pickup_station_pickup'
+                    arrangement === 'home_pickup_station_pickup'
                     ? 'flex'
                     : 'none';
         }
@@ -81,14 +86,14 @@ function toggleSchedule(service) {
         if (deliveryBox) {
             deliveryBox.style.display =
                 arrangement === 'drop_off_home_delivery' ||
-                arrangement === 'home_pickup_return_delivery'
+                    arrangement === 'home_pickup_return_delivery'
                     ? 'flex'
                     : 'none';
         }
     }
 }
 
-        let signinRedirectUrl = "customer.html";
+let signinRedirectUrl = "customer.html";
 
 function openSigninModal(redirectUrl = "customer.html", autoRedirectMs = 0) {
     signinRedirectUrl = redirectUrl;
@@ -131,7 +136,7 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-        function openLogoutModal(event) {
+function openLogoutModal(event) {
     if (event) {
         event.preventDefault();
     }
@@ -319,7 +324,17 @@ async function loadServiceCatalogs() {
         }
 
         waterServices = waterResult.data;
-        laundryServices = laundryResult.data;
+        laundryServices = laundryResult.data.filter(
+            item => !["detergent", "conditioner", "bleach"].includes(
+                (item.category || "").toLowerCase()
+            )
+        );
+
+        laundryProducts = laundryResult.data.filter(
+            item => ["detergent", "conditioner", "bleach"].includes(
+                (item.category || "").toLowerCase()
+            )
+        );
 
         populateServiceDropdown(
             "waterType",
@@ -331,6 +346,24 @@ async function loadServiceCatalogs() {
             "laundryService",
             laundryServices,
             "Select a Laundry Service"
+        );
+
+        populateLaundryProductDropdown(
+            "laundryDetergent",
+            "detergent",
+            "No preference"
+        );
+
+        populateLaundryProductDropdown(
+            "laundryConditioner",
+            "conditioner",
+            "No preference"
+        );
+
+        populateLaundryProductDropdown(
+            "laundryBleachProduct",
+            "bleach",
+            "Select Bleach Product"
         );
 
         console.log("Water services loaded:", waterServices);
@@ -355,6 +388,27 @@ function populateServiceDropdown(elementId, services, placeholder) {
         option.value = service.id;
         option.textContent =
             `${service.item_name} - ₱${Number(service.selling_price).toFixed(2)}`;
+
+        dropdown.appendChild(option);
+    });
+}
+
+function populateLaundryProductDropdown(elementId, category, placeholder) {
+    const dropdown = document.getElementById(elementId);
+
+    if (!dropdown) return;
+
+    const products = laundryProducts.filter(
+        item => (item.category || "").toLowerCase() === category
+    );
+
+    dropdown.innerHTML = `<option value="">${placeholder}</option>`;
+
+    products.forEach(product => {
+        const option = document.createElement("option");
+
+        option.value = product.id;
+        option.textContent = product.item_name;
 
         dropdown.appendChild(option);
     });
@@ -424,6 +478,7 @@ async function submitWaterOrder() {
     const scheduledValue = document.getElementById("waterScheduledAt").value;
     const paymentMethod = document.getElementById("waterPaymentMethod").value;
     const paymentReference = document.getElementById("waterPaymentReference").value.trim();
+    const notes = document.getElementById("waterNotes").value.trim();
 
     // Basic validation
     if (!accessToken) {
@@ -479,7 +534,8 @@ async function submitWaterOrder() {
         pickup_address: pickupAddress,
         delivery_address: arrangement === "home_pickup_delivery" ? deliveryAddress : null,
         scheduled_at: scheduledAt,
-        payment_method: paymentMethod
+        payment_method: paymentMethod,
+        notes: notes
     };
 
     if (paymentMethod === "GCash Online Payment") {
@@ -506,6 +562,7 @@ async function submitWaterOrder() {
         }
 
         alert("Water order submitted successfully!");
+        await loadCustomerOrders();
 
         console.log("Water order response:", result);
 
@@ -529,5 +586,340 @@ function toggleBleachOption() {
     } else {
         bleachProductBox.style.display = "none";
         bleachProduct.value = "";
+    }
+}
+
+
+// Submit Laundry orders.
+document.addEventListener("DOMContentLoaded", function () {
+    const laundrySubmitButton = document.getElementById("submit-laundry-order");
+
+    if (laundrySubmitButton) {
+        laundrySubmitButton.addEventListener("click", submitLaundryOrder);
+    }
+});
+
+async function submitLaundryOrder() {
+    const laundrySubmitButton = document.getElementById("submit-laundry-order");
+    const accessToken = sessionStorage.getItem("acs_access_token");
+
+    const serviceId = document.getElementById("laundryService").value;
+    const arrangement = document.getElementById("laundryDeliveryToggle").value;
+    const weightKg = Number(document.getElementById("laundryLoads").value);
+
+    const detergentId = document.getElementById("laundryDetergent").value;
+    const conditionerId = document.getElementById("laundryConditioner").value;
+
+    const bleachRequested =
+        document.getElementById("laundryBleach").value === "true";
+
+    const bleachId = document.getElementById("laundryBleachProduct").value;
+
+    const pickupAddress =
+        document.getElementById("laundryPickupAddress").value.trim();
+
+    const deliveryAddress =
+        document.getElementById("laundryDeliveryAddress").value.trim();
+
+    const scheduledValue =
+        document.getElementById("laundryScheduledAt").value;
+
+    const paymentMethod =
+        document.getElementById("laundryPaymentMethod").value;
+
+    const paymentReference =
+        document.getElementById("laundryPaymentReference").value.trim();
+
+    // Validate customer session.
+    if (!accessToken) {
+        alert("Your session has expired. Please sign in again.");
+        window.location.href = "index.html";
+        return;
+    }
+
+    // Validate selected service.
+    if (!serviceId) {
+        alert("Please select a Laundry service.");
+        return;
+    }
+
+    if (!Number.isFinite(weightKg) || weightKg <= 0) {
+        alert("Please enter a valid laundry weight.");
+        return;
+    }
+
+    // Validate addresses according to the selected arrangement.
+    const requiresPickupAddress = [
+        "home_pickup_return_delivery",
+        "home_pickup_station_pickup"
+    ].includes(arrangement);
+
+    const requiresDeliveryAddress = [
+        "drop_off_home_delivery",
+        "home_pickup_return_delivery"
+    ].includes(arrangement);
+
+    if (requiresPickupAddress && !pickupAddress) {
+        alert("Please enter your pickup address.");
+        return;
+    }
+
+    if (requiresDeliveryAddress && !deliveryAddress) {
+        alert("Please enter your delivery address.");
+        return;
+    }
+
+    // Validate bleach selection.
+    if (bleachRequested && !bleachId) {
+        alert("Please select a bleach product.");
+        return;
+    }
+
+    // Validate GCash reference.
+    if (paymentMethod === "GCash Online Payment" && !paymentReference) {
+        alert("Please enter your GCash reference number.");
+        return;
+    }
+
+    // Convert optional schedule to ISO format.
+    let scheduledAt = null;
+
+    if (scheduledValue) {
+        const selectedDate = new Date(scheduledValue);
+
+        if (
+            Number.isNaN(selectedDate.getTime()) ||
+            selectedDate <= new Date()
+        ) {
+            alert("Please select a future date and time.");
+            return;
+        }
+
+        scheduledAt = selectedDate.toISOString();
+    }
+
+    // Prepare the order information.
+    const orderData = {
+        service_type: "Laundry",
+        service_arrangement: arrangement,
+        service_id: serviceId,
+        weight_kg: weightKg,
+
+        detergent_id: detergentId || null,
+        fabric_conditioner_id: conditionerId || null,
+
+        bleach_requested: bleachRequested,
+        bleach_id: bleachRequested ? bleachId : null,
+
+        pickup_address: requiresPickupAddress ? pickupAddress : null,
+        delivery_address: requiresDeliveryAddress ? deliveryAddress : null,
+
+        scheduled_at: scheduledAt,
+        payment_method: paymentMethod,
+
+        notes: document.getElementById("laundryNotes").value.trim(),
+    };
+
+    if (paymentMethod === "GCash Online Payment") {
+        orderData.reference_number = paymentReference;
+    }
+
+    try {
+        laundrySubmitButton.disabled = true;
+        laundrySubmitButton.textContent = "Submitting...";
+
+        const response = await fetch("http://localhost:3000/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${accessToken}`
+            },
+            body: JSON.stringify(orderData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to submit Laundry booking."
+            );
+        }
+
+        alert("Laundry booking submitted successfully!");
+        await loadCustomerOrders();
+
+        console.log("Laundry order response:", result);
+
+    } catch (error) {
+        console.error("Laundry order submission failed:", error);
+        alert(error.message);
+
+    } finally {
+        laundrySubmitButton.disabled = false;
+        laundrySubmitButton.innerHTML =
+            '<i class="fa-solid fa-paper-plane"></i> Submit Laundry Booking';
+    }
+}
+
+async function loadCustomerOrders() {
+    const tableBody = document.getElementById("order-tracker-body");
+    const accessToken = sessionStorage.getItem("acs_access_token");
+
+    if (!accessToken) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Please sign in to view your orders.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:3000/api/orders", {
+            headers: {
+                "Authorization": `Bearer ${accessToken}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load orders.");
+        }
+
+        if (!result.data || result.data.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">You don't have any orders yet.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        console.log("Orders received:", result.data.length);
+        console.log("Tracker table body:", tableBody);
+
+        tableBody.innerHTML = result.data.map(order => `
+            <tr>
+                <td>${order.id}</td>
+                <td>${order.service_type}</td>
+                <td>${order.service_arrangement || "Not specified"}</td>
+                <td>${order.status}</td>
+                <td>
+                    <button type="button" onclick="viewOrderDetails('${order.id}')">
+                        View Details
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+
+    } catch (error) {
+        console.error("Error loading customer orders:", error);
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Unable to load your orders. Please try again.</td>
+            </tr>
+        `;
+    }
+}
+
+async function viewOrderDetails(orderId) {
+    const accessToken = sessionStorage.getItem("acs_access_token");
+    const detailsPanel = document.getElementById("order-details-panel");
+    const detailsContent = document.getElementById("order-details-content");
+
+    document.querySelector(".order-table-wrapper").style.display = "none";
+    detailsPanel.style.display = "block";
+    detailsContent.innerHTML = "<p>Loading order details...</p>";
+
+    try {
+        const response = await fetch(`http://localhost:3000/api/orders/${orderId}`, {
+            headers: {
+                "Authorization": `Bearer ${accessToken}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to load order details.");
+        }
+
+
+        const order = result.data;
+
+        const formatDate = (date) => {
+            if (!date) return "Not specified";
+
+            return new Date(date).toLocaleString("en-PH", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+        };
+
+        const details = [
+            ["Tracking ID", order.id],
+            ["Service", order.service_name || order.service_type],
+            ["Service Type", order.service_type],
+            ["Status", order.status],
+            ["Date Ordered", formatDate(order.created_at)],
+            ["Fulfillment Arrangement", order.service_arrangement || "Not specified"],
+            ["Pickup Address", order.pickup_address || "Not applicable"],
+            ["Delivery Address", order.delivery_address || "Not applicable"],
+            ["Scheduled Date", formatDate(order.scheduled_at)],
+            ["Quantity", order.quantity ?? "Not applicable"],
+            ["Laundry Weight", order.weight_kg ? `${order.weight_kg} kg` : "Not applicable"],
+            ["Laundry Loads", order.load_count ?? "Not applicable"],
+            ["Detergent", order.detergent?.item_name || "No preference"],
+            ["Fabric Conditioner", order.fabric_conditioner?.item_name || "No preference"],
+            ["Bleach", order.bleach_requested ? order.bleach?.item_name || "Requested" : "No"],
+            ["Special Instructions", order.special_instructions || "None"],
+            ["Payment Method", order.payment?.payment_method || "Not specified"],
+            ["Payment Status", order.payment?.payment_status || order.payment_status || "Not specified"],
+            ["Total Amount", `₱${Number(order.total_price || 0).toFixed(2)}`]
+        ];
+
+        detailsContent.innerHTML = `
+    <div class="order-details-grid">
+        ${details.map(([label, value]) => `
+            <div class="form-group">
+                <label>${label}</label>
+                <p>${String(value)}</p>
+            </div>
+        `).join("")}
+    </div>
+
+    <div class="divider-line"></div>
+
+    <h3>Order Status History</h3>
+    <div class="order-status-history">
+        ${(order.status_history || []).map(history => `
+            <div class="form-group">
+                <strong>${history.action}</strong>
+                <p>${formatDate(history.created_at)}</p>
+            </div>
+        `).join("") || "<p>No status history available.</p>"}
+    </div>
+`;
+
+
+    } catch (error) {
+        console.error("Error loading order details:", error);
+        detailsContent.innerHTML = "<p>Unable to load order details. Please try again.</p>";
+    }
+}
+
+
+function closeOrderDetails() {
+    const detailsPanel = document.getElementById("order-details-panel");
+    const ordersTable = document.querySelector(".order-table-wrapper");
+
+    if (detailsPanel) {
+        detailsPanel.style.display = "none";
+    }
+
+    if (ordersTable) {
+        ordersTable.style.display = "block";
     }
 }
