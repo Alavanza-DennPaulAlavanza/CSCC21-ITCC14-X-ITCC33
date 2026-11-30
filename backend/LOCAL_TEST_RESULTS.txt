@@ -1,0 +1,506 @@
+
+> acs-integrated-backend@1.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: audit row supplies required entity_type for authentication events
+ok 1 - audit row supplies required entity_type for authentication events
+  ---
+  duration_ms: 1.484719
+  type: 'test'
+  ...
+# Subtest: audit row maps business modules to useful entity types
+ok 2 - audit row maps business modules to useful entity types
+  ---
+  duration_ms: 0.266325
+  type: 'test'
+  ...
+# Subtest: audit logger inserts entity_type with each audit record
+ok 3 - audit logger inserts entity_type with each audit record
+  ---
+  duration_ms: 0.964539
+  type: 'test'
+  ...
+# Subtest: audit logger reports Supabase insert failures without hiding them
+ok 4 - audit logger reports Supabase insert failures without hiding them
+  ---
+  duration_ms: 0.213566
+  type: 'test'
+  ...
+# Subtest: audit row stores order entity_id for status history lookups
+ok 5 - audit row stores order entity_id for status history lookups
+  ---
+  duration_ms: 0.406392
+  type: 'test'
+  ...
+# Subtest: audit row stores inventory entity_id for stock movement history
+ok 6 - audit row stores inventory entity_id for stock movement history
+  ---
+  duration_ms: 0.362307
+  type: 'test'
+  ...
+# Subtest: audit row stores notification events using the existing audit_logs schema
+ok 7 - audit row stores notification events using the existing audit_logs schema
+  ---
+  duration_ms: 1.592359
+  type: 'test'
+  ...
+# [HEALTH] test-api: Supabase check failed for public.audit_logs (*): table/column unavailable
+# [HEALTH] analytics-audit-api: Supabase check failed for public.audit_logs (user_id,action,entity_type,module,details,created_at): table/column unavailable
+# Subtest: health endpoint reports healthy only when required Supabase tables are reachable
+ok 8 - health endpoint reports healthy only when required Supabase tables are reachable
+  ---
+  duration_ms: 1.848338
+  type: 'test'
+  ...
+# Subtest: health endpoint returns 503 when a required Supabase table is unavailable
+ok 9 - health endpoint returns 503 when a required Supabase table is unavailable
+  ---
+  duration_ms: 1.543377
+  type: 'test'
+  ...
+# Subtest: health endpoint validates required columns when a column list is supplied
+ok 10 - health endpoint validates required columns when a column list is supplied
+  ---
+  duration_ms: 0.280836
+  type: 'test'
+  ...
+# ◇ injected env (0) from ../.env
+# ◇ injected env (0) from ../.env
+# Subtest: central Express server exposes core routes and rejects unauthenticated protected calls
+ok 11 - central Express server exposes core routes and rejects unauthenticated protected calls
+  ---
+  duration_ms: 82.225137
+  type: 'test'
+  ...
+# ◇ injected env (0) from ../.env
+# Subtest: authenticated HTTP contract regression suite
+    # Subtest: health checks the migration contract, not just database connectivity
+    ok 1 - health checks the migration contract, not just database connectivity
+      ---
+      duration_ms: 45.795578
+      type: 'test'
+      ...
+    # Subtest: customer token and role are verified; inactive user denied
+    ok 2 - customer token and role are verified; inactive user denied
+      ---
+      duration_ms: 8.712416
+      type: 'test'
+      ...
+    # Subtest: logout calls Supabase admin signOut for current session only and reports failure
+    ok 3 - logout calls Supabase admin signOut for current session only and reports failure
+      ---
+      duration_ms: 34.351005
+      type: 'test'
+      ...
+    # Subtest: all 60 primary and 23 compatibility operations are mounted and enforce auth or public validation
+    ok 4 - all 60 primary and 23 compatibility operations are mounted and enforce auth or public validation
+      ---
+      duration_ms: 171.762924
+      type: 'test'
+      ...
+    # Subtest: all eight support routes respond with healthy mock dependencies
+    ok 5 - all eight support routes respond with healthy mock dependencies
+      ---
+      duration_ms: 9.293326
+      type: 'test'
+      ...
+    # Subtest: customer cannot access staff inventory, payments or admin analytics
+    ok 6 - customer cannot access staff inventory, payments or admin analytics
+      ---
+      duration_ms: 4.228554
+      type: 'test'
+      ...
+    # Subtest: staff cannot access admin analytics
+    ok 7 - staff cannot access admin analytics
+      ---
+      duration_ms: 1.805014
+      type: 'test'
+      ...
+    # Subtest: disabled catalog item visible to staff but not customers even by direct ID
+    ok 8 - disabled catalog item visible to staff but not customers even by direct ID
+      ---
+      duration_ms: 6.934997
+      type: 'test'
+      ...
+    # Subtest: COD creation sends exact audited database values and stock lines
+    ok 9 - COD creation sends exact audited database values and stock lines
+      ---
+      duration_ms: 3.305757
+      type: 'test'
+      ...
+    # Subtest: home pickup requires address and explicit payment, while an optional datetime must be valid and future
+    ok 10 - home pickup requires address and explicit payment, while an optional datetime must be valid and future
+      ---
+      duration_ms: 47.487804
+      type: 'test'
+      ...
+    # Subtest: staff can see unscheduled active home pickup and delivery requests
+    ok 11 - staff can see unscheduled active home pickup and delivery requests
+      ---
+      duration_ms: 2.3089
+      type: 'test'
+      ...
+    # Subtest: GCash submitted state never gets copied into order settlement
+    ok 12 - GCash submitted state never gets copied into order settlement
+      ---
+      duration_ms: 2.339706
+      type: 'test'
+      ...
+    # Subtest: GCash without proof and customer cash are rejected before RPC
+    ok 13 - GCash without proof and customer cash are rejected before RPC
+      ---
+      duration_ms: 3.494016
+      type: 'test'
+      ...
+    # Subtest: staff walk-in cash and bulk water pricing
+    ok 14 - staff walk-in cash and bulk water pricing
+      ---
+      duration_ms: 7.986731
+      type: 'test'
+      ...
+    # Subtest: bulk rate is not available to an online customer or below ten gallons
+    ok 15 - bulk rate is not available to an online customer or below ten gallons
+      ---
+      duration_ms: 3.994737
+      type: 'test'
+      ...
+    # Subtest: laundry eight kilograms creates two loads and two of each selected portion
+    ok 16 - laundry eight kilograms creates two loads and two of each selected portion
+      ---
+      duration_ms: 2.710364
+      type: 'test'
+      ...
+    # Subtest: out-of-stock bleach and detergent as service rejected
+    ok 17 - out-of-stock bleach and detergent as service rejected
+      ---
+      duration_ms: 4.00294
+      type: 'test'
+      ...
+    # Subtest: invalid arrangement and malformed text rejected
+    ok 18 - invalid arrangement and malformed text rejected
+      ---
+      duration_ms: 3.177848
+      type: 'test'
+      ...
+    # Subtest: stock conflict from database is reported as HTTP 409
+    ok 19 - stock conflict from database is reported as HTTP 409
+      ---
+      duration_ms: 2.358343
+      type: 'test'
+      ...
+    # Subtest: other customer cannot read or change order
+    ok 20 - other customer cannot read or change order
+      ---
+      duration_ms: 5.362333
+      type: 'test'
+      ...
+    # Subtest: staff status update uses atomic RPC with expected version
+    ok 21 - staff status update uses atomic RPC with expected version
+      ---
+      duration_ms: 2.068945
+      type: 'test'
+      ...
+    # Subtest: customer cannot change status; staff cancellation uses same RPC as DELETE
+    ok 22 - customer cannot change status; staff cancellation uses same RPC as DELETE
+      ---
+      duration_ms: 4.619012
+      type: 'test'
+      ...
+    # Subtest: started cancellation delegates to the protected RPC and propagates payment conflicts
+    ok 23 - started cancellation delegates to the protected RPC and propagates payment conflicts
+      ---
+      duration_ms: 3.224446
+      type: 'test'
+      ...
+    # Subtest: active pickup can return to progress with reason; refund requires staff and note
+    ok 24 - active pickup can return to progress with reason; refund requires staff and note
+      ---
+      duration_ms: 10.38263
+      type: 'test'
+      ...
+    # Subtest: stock aliases share validation and reject invalid input without RPC
+    ok 25 - stock aliases share validation and reject invalid input without RPC
+      ---
+      duration_ms: 22.790665
+      type: 'test'
+      ...
+    # Subtest: cancelled unpaid payment display is derived in list, detail and order detail
+    ok 26 - cancelled unpaid payment display is derived in list, detail and order detail
+      ---
+      duration_ms: 5.436744
+      type: 'test'
+      ...
+    # Subtest: payment verification requires staff and note; sends exact RPC argument names
+    ok 27 - payment verification requires staff and note; sends exact RPC argument names
+      ---
+      duration_ms: 5.246802
+      type: 'test'
+      ...
+    # Subtest: stock movement uses exact helper signature and rejects negative quantity
+    ok 28 - stock movement uses exact helper signature and rejects negative quantity
+      ---
+      duration_ms: 3.142034
+      type: 'test'
+      ...
+    # Subtest: PATCH and PUT stock adjustments share atomic stock RPC; absolute overwrite and customer access denied
+    ok 29 - PATCH and PUT stock adjustments share atomic stock RPC; absolute overwrite and customer access denied
+      ---
+      duration_ms: 10.667482
+      type: 'test'
+      ...
+    # Subtest: invalid booleans, decimals, phone and references are rejected before transaction RPC
+    ok 30 - invalid booleans, decimals, phone and references are rejected before transaction RPC
+      ---
+      duration_ms: 22.376917
+      type: 'test'
+      ...
+    # Subtest: duplicate registration returns friendly HTTP 409 and invalid email rejected
+    ok 31 - duplicate registration returns friendly HTTP 409 and invalid email rejected
+      ---
+      duration_ms: 3.928439
+      type: 'test'
+      ...
+    # Subtest: notification retrieval filters owner and unread event before limit
+    ok 32 - notification retrieval filters owner and unread event before limit
+      ---
+      duration_ms: 2.292656
+      type: 'test'
+      ...
+    # Subtest: analytics provides additive service breakdown and verified payment timing, not fabricated printing stats
+    ok 33 - analytics provides additive service breakdown and verified payment timing, not fabricated printing stats
+      ---
+      duration_ms: 23.887434
+      type: 'test'
+      ...
+    1..33
+ok 12 - authenticated HTTP contract regression suite
+  ---
+  duration_ms: 504.964259
+  type: 'test'
+  ...
+# Subtest: Laundry consumes selected detergent and conditioner once per load by default
+ok 13 - Laundry consumes selected detergent and conditioner once per load by default
+  ---
+  duration_ms: 1.43123
+  type: 'test'
+  ...
+# Subtest: Laundry bleach is consumed only when bleach is requested
+ok 14 - Laundry bleach is consumed only when bleach is requested
+  ---
+  duration_ms: 0.380183
+  type: 'test'
+  ...
+# Subtest: Laundry per-load stock units can be configured
+ok 15 - Laundry per-load stock units can be configured
+  ---
+  duration_ms: 0.205274
+  type: 'test'
+  ...
+# Subtest: Water accessories are tracked but Water refills are not
+ok 16 - Water accessories are tracked but Water refills are not
+  ---
+  duration_ms: 0.295999
+  type: 'test'
+  ...
+# Subtest: invalid per-load setting is rejected
+ok 17 - invalid per-load setting is rejected
+  ---
+  duration_ms: 0.360685
+  type: 'test'
+  ...
+# Subtest: normalizes COD aliases to the canonical payment method
+ok 18 - normalizes COD aliases to the canonical payment method
+  ---
+  duration_ms: 1.141801
+  type: 'test'
+  ...
+# Subtest: normalizes GCash aliases and preserves Cash
+ok 19 - normalizes GCash aliases and preserves Cash
+  ---
+  duration_ms: 0.230281
+  type: 'test'
+  ...
+# Subtest: online COD remains pending until staff confirms collection
+ok 20 - online COD remains pending until staff confirms collection
+  ---
+  duration_ms: 0.187377
+  type: 'test'
+  ...
+# Subtest: online GCash is submitted for staff review
+ok 21 - online GCash is submitted for staff review
+  ---
+  duration_ms: 0.099588
+  type: 'test'
+  ...
+# Subtest: walk-in cash remains pending until receipt confirmation
+ok 22 - walk-in cash remains pending until receipt confirmation
+  ---
+  duration_ms: 0.20228
+  type: 'test'
+  ...
+# Subtest: only pending and submitted payments may be finalized by staff
+ok 23 - only pending and submitted payments may be finalized by staff
+  ---
+  duration_ms: 0.120759
+  type: 'test'
+  ...
+# Subtest: database payment methods use canonical codes without conflating walk-in cash with COD
+ok 24 - database payment methods use canonical codes without conflating walk-in cash with COD
+  ---
+  duration_ms: 1.134451
+  type: 'test'
+  ...
+# Subtest: settlement status is separate from verification status
+ok 25 - settlement status is separate from verification status
+  ---
+  duration_ms: 0.277821
+  type: 'test'
+  ...
+# Subtest: cancelled payment display never manufactures a refund or overwrites settlement
+ok 26 - cancelled payment display never manufactures a refund or overwrites settlement
+  ---
+  duration_ms: 0.372242
+  type: 'test'
+  ...
+# Subtest: laundry charges one load up to and including 7 kg
+ok 27 - laundry charges one load up to and including 7 kg
+  ---
+  duration_ms: 0.745153
+  type: 'test'
+  ...
+# Subtest: 8 kg is rounded up to two loads and costs PHP 360
+ok 28 - 8 kg is rounded up to two loads and costs PHP 360
+  ---
+  duration_ms: 0.180768
+  type: 'test'
+  ...
+# Subtest: exact multiples do not add an unnecessary extra load
+ok 29 - exact multiples do not add an unnecessary extra load
+  ---
+  duration_ms: 0.10811
+  type: 'test'
+  ...
+# Subtest: any partial load over a full 7 kg load rounds up
+ok 30 - any partial load over a full 7 kg load rounds up
+  ---
+  duration_ms: 0.091566
+  type: 'test'
+  ...
+# Subtest: price is read as a per-load catalog amount
+ok 31 - price is read as a per-load catalog amount
+  ---
+  duration_ms: 0.105666
+  type: 'test'
+  ...
+# Subtest: invalid weights, prices, and load sizes are rejected
+ok 32 - invalid weights, prices, and load sizes are rejected
+  ---
+  duration_ms: 0.351221
+  type: 'test'
+  ...
+# Subtest: logout waits for real response, sends current access token and does not send refresh token to logout
+ok 33 - logout waits for real response, sends current access token and does not send refresh token to logout
+  ---
+  duration_ms: 2.909941
+  type: 'test'
+  ...
+# Subtest: expired access token refreshes once then revokes the renewed current session
+ok 34 - expired access token refreshes once then revokes the renewed current session
+  ---
+  duration_ms: 0.829649
+  type: 'test'
+  ...
+# Subtest: network/server failures never report a confirmed server logout
+ok 35 - network/server failures never report a confirmed server logout
+  ---
+  duration_ms: 0.468384
+  type: 'test'
+  ...
+# Subtest: staff dashboard exposes all API-backed staff sections
+ok 36 - staff dashboard exposes all API-backed staff sections
+  ---
+  duration_ms: 3.763685
+  type: 'test'
+  ...
+# Subtest: staff frontend calls the required protected API routes
+ok 37 - staff frontend calls the required protected API routes
+  ---
+  duration_ms: 0.294736
+  type: 'test'
+  ...
+# Subtest: staff and shared frontend scripts parse
+ok 38 - staff and shared frontend scripts parse
+  ---
+  duration_ms: 1.931231
+  type: 'test'
+  ...
+# Subtest: staff SQL helpers atomically record stock movements and payment verification notes
+ok 39 - staff SQL helpers atomically record stock movements and payment verification notes
+  ---
+  duration_ms: 0.646297
+  type: 'test'
+  ...
+# Subtest: stock submit survives Event.currentTarget clearing and prevents concurrent duplicate submit
+ok 40 - stock submit survives Event.currentTarget clearing and prevents concurrent duplicate submit
+  ---
+  duration_ms: 5.397195
+  type: 'test'
+  ...
+# Subtest: failed stock request keeps form and refreshes live inventory before retry
+ok 41 - failed stock request keeps form and refreshes live inventory before retry
+  ---
+  duration_ms: 2.586622
+  type: 'test'
+  ...
+# Subtest: add supply, add service, customer invitation capture form before awaiting
+ok 42 - add supply, add service, customer invitation capture form before awaiting
+  ---
+  duration_ms: 2.55851
+  type: 'test'
+  ...
+# Subtest: status choices allow eligible started cancellation and only matching fulfillment options
+ok 43 - status choices allow eligible started cancellation and only matching fulfillment options
+  ---
+  duration_ms: 1.348808
+  type: 'test'
+  ...
+# Subtest: restock modal mode cannot leak into Record Usage
+ok 44 - restock modal mode cannot leak into Record Usage
+  ---
+  duration_ms: 0.754828
+  type: 'test'
+  ...
+# Subtest: runtime API modules query only the five original public tables
+ok 45 - runtime API modules query only the five original public tables
+  ---
+  duration_ms: 11.017791
+  type: 'test'
+  ...
+# Subtest: Philippine mobile validation allows optional contact, rejects placeholder numbers
+ok 46 - Philippine mobile validation allows optional contact, rejects placeholder numbers
+  ---
+  duration_ms: 0.941174
+  type: 'test'
+  ...
+# Subtest: number validation rejects boolean, null, malformed and overflow values
+ok 47 - number validation rejects boolean, null, malformed and overflow values
+  ---
+  duration_ms: 0.305232
+  type: 'test'
+  ...
+# Subtest: identity and reference validation
+ok 48 - identity and reference validation
+  ---
+  duration_ms: 0.224182
+  type: 'test'
+  ...
+1..48
+# tests 81
+# suites 0
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 852.368141

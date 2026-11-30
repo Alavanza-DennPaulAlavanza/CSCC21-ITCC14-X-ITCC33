@@ -1,0 +1,1376 @@
+openapi: 3.1.0
+info:
+  title: Alavanza Commercial Space (ACS) API
+  version: 4.5.4
+  description: Five internal modules in one Express process using five public Supabase tables. Chat is a separate
+    Tawk.to integration (not part of this REST implementation). Existing routes are retained for frontend compatibility.
+    Database payment methods are cod, gcash, cash; card is preserved in historical records. Order settlement status
+    is pending, paid or refunded; payment verification is pending, submitted, verified, rejected or refunded.
+servers:
+- url: http://localhost:3000
+  description: Centralized local development server
+tags:
+- name: Authentication & Users
+- name: Services & Pricing
+- name: Orders & Fulfillment
+- name: Inventory & Customer Records
+- name: Analytics & Audit Logs
+security:
+- bearerAuth: []
+paths:
+  /:
+    get:
+      tags:
+      - Authentication & Users
+      security: []
+      summary: API status
+      responses:
+        '200':
+          description: Central API is running
+  /health:
+    get:
+      tags:
+      - Authentication & Users
+      security: []
+      summary: Central API and database health
+      responses:
+        '200':
+          description: Database connected and coordinated contract version 4.5 ready
+        '503':
+          description: Database unavailable or coordinated migration missing/inconsistent
+  /api/auth/register:
+    post:
+      tags:
+      - Authentication & Users
+      security: []
+      summary: Register a customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - full_name
+              - email
+              - password
+              properties:
+                full_name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                phone:
+                  type: string
+                default_address:
+                  type: string
+      responses:
+        '201':
+          description: Customer registered
+        '400':
+          description: Invalid registration data
+        '409':
+          description: Account already exists
+  /api/auth/login:
+    post:
+      tags:
+      - Authentication & Users
+      security: []
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated; returns access/session data
+        '401':
+          description: Invalid credentials
+  /api/auth/logout:
+    post:
+      tags:
+      - Authentication & Users
+      summary: Revoke the current Supabase refresh session
+      description: The frontend clears its tab credentials after receiving the response. Already-issued JWTs can remain valid until expiry.
+      responses:
+        '200':
+          description: Current refresh session revoked
+        '401':
+          description: Missing or expired access token
+        '403':
+          description: Account not authorized
+        '503':
+          description: Authentication service unavailable
+  /api/auth/session:
+    get:
+      tags:
+      - Authentication & Users
+      summary: Get current session
+      responses:
+        '200':
+          description: Current authenticated user
+        '401':
+          description: Authentication required
+  /api/users/me/password:
+    patch:
+      tags:
+      - Authentication & Users
+      summary: Change the authenticated customer's password
+      description: Customer-only endpoint. Requires the current password and a new password of at least eight characters.
+        The current password is verified through Supabase Auth before the server updates the account password.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - current_password
+              - new_password
+              properties:
+                current_password:
+                  type: string
+                  format: password
+                new_password:
+                  type: string
+                  format: password
+                  minLength: 8
+      responses:
+        '200':
+          description: Password changed successfully
+        '401':
+          description: Missing/invalid session or incorrect current password
+        '403':
+          description: Customer role required
+        '422':
+          description: Invalid password input
+  /api/users/me:
+    get:
+      tags:
+      - Authentication & Users
+      summary: Get own profile
+      responses:
+        '200':
+          description: Profile returned
+    put:
+      tags:
+      - Authentication & Users
+      summary: Update own profile
+      responses:
+        '200':
+          description: Profile updated
+  /api/services:
+    get:
+      tags:
+      - Services & Pricing
+      security: []
+      summary: List customer-orderable service products
+      description: 'Public catalog is restricted to Water and Laundry. Printing must never be returned here. Product
+        options are read from inventory/catalog records, not hardcoded in the frontend.
+
+        '
+      parameters:
+      - in: query
+        name: service_type
+        schema:
+          type: string
+          enum:
+          - Water
+          - Laundry
+      - in: query
+        name: available
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Water/Laundry catalog
+        '400':
+          description: Invalid filter
+    post:
+      tags:
+      - Services & Pricing
+      summary: Add a Water or Laundry catalog item (staff/admin)
+      description: Printing supplies must be added through staff inventory, not this service catalog.
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Catalog item created
+        '400':
+          description: Invalid service type or item
+        '403':
+          description: Staff/admin required
+  /api/services/{id}:
+    get:
+      tags:
+      - Services & Pricing
+      security: []
+      summary: Get one Water/Laundry catalog item
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Catalog item
+        '404':
+          description: Not found or not client-orderable
+    patch:
+      tags:
+      - Services & Pricing
+      summary: Update catalog item (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags:
+      - Services & Pricing
+      summary: Archive catalog item (admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Archived; historical order details remain intact
+    put:
+      tags:
+      - Services & Pricing
+      summary: Update catalog item (staff/admin) (PUT compatibility method)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Updated
+      description: Requires item_name, service_type, unit, and selling_price. Stock changes use stock-movements.
+  /api/transactions:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: Unified transaction management list
+      description: 'Staff/admin view containing both Online and Walk-in transactions in one result set. Filter by
+        source, service, status, or date range.
+
+        '
+      parameters:
+      - in: query
+        name: transaction_source
+        schema:
+          $ref: '#/components/schemas/TransactionSource'
+      - in: query
+        name: service_type
+        schema:
+          $ref: '#/components/schemas/ServiceType'
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Unified transaction list
+        '403':
+          description: Staff/admin required
+    post:
+      tags:
+      - Orders & Fulfillment
+      summary: Encode a walk-in transaction (staff/admin)
+      description: 'Staff manually records walk-in transactions. A walk-in may still request delivery; transaction_source
+        and service_arrangement are independent.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalkInTransaction'
+      responses:
+        '201':
+          description: Walk-in transaction recorded
+        '400':
+          description: Invalid transaction or arrangement
+        '403':
+          description: Staff/admin required
+  /api/transactions/{id}:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: Get transaction details
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Transaction details and line items
+        '404':
+          description: Not found
+    patch:
+      tags:
+      - Orders & Fulfillment
+      summary: Update transaction (owner notes; staff/admin status or schedule)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+      responses:
+        '200':
+          description: Transaction updated; status history retained
+        '400':
+          description: Invalid status transition
+        '422':
+          description: Invalid status transition or update
+    put:
+      tags:
+      - Orders & Fulfillment
+      summary: Update transaction (owner notes; staff/admin status or schedule) (PUT compatibility method)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+      responses:
+        '200':
+          description: Transaction updated; status history retained
+        '400':
+          description: Invalid status transition
+        '422':
+          description: Invalid status transition or update
+  /api/orders:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: List orders visible to the authenticated user
+      responses:
+        '200':
+          description: Orders list
+    post:
+      tags:
+      - Orders & Fulfillment
+      summary: Submit an online Water or Laundry order
+      description: 'Customer order submission. transaction_source is set by the server to Online; clients must not
+        be allowed to spoof Walk-in.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnlineOrder'
+      responses:
+        '201':
+          description: Order submitted
+        '400':
+          description: Invalid order
+  /api/orders/{id}:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: Get order and tracking details
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Order details
+        '404':
+          description: Not found
+    patch:
+      tags:
+      - Orders & Fulfillment
+      summary: Update order (customer-owned fields or staff-managed fields)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags:
+      - Orders & Fulfillment
+      summary: Cancel an order in a cancellable status
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Order cancelled
+        '409':
+          description: Order cannot be safely cancelled
+      description: Customers may cancel their own eligible pending unpaid order. Staff/admin may also cancel unpaid or fully refunded active orders, including started orders or legacy orders with unknown stock. Pending orders with recorded stock restore it once; started or legacy unknown-stock orders are flagged for manual reconciliation and are not automatically restocked. Submitted payments require review first; verified orders require a recorded full refund before staff cancellation; completed orders remain final. No records are deleted.
+    put:
+      tags:
+      - Orders & Fulfillment
+      summary: Update order (customer-owned fields or staff-managed fields) (PUT compatibility method)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionUpdate'
+      responses:
+        '200':
+          description: Updated
+  /api/inventory:
+    get:
+      tags:
+      - Inventory & Customer Records
+      summary: List inventory (staff/admin)
+      responses:
+        '200':
+          description: Inventory including Water
+          Laundry and Printing supplies: null
+        '403':
+          description: Staff/admin required
+    post:
+      tags:
+      - Inventory & Customer Records
+      summary: Add inventory item (staff/admin)
+      description: Includes printing paper, ink, toner and other supplies; not a client service.
+      responses:
+        '201':
+          description: Inventory item created
+  /api/inventory/{id}:
+    get:
+      tags:
+      - Inventory & Customer Records
+      summary: Get inventory item (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Inventory item
+    patch:
+      tags:
+      - Inventory & Customer Records
+      summary: Update inventory item or record stock adjustment (staff/admin)
+      description: For an audited stock adjustment, send direction IN or OUT and a positive whole quantity, with optional note. Absolute stock_quantity replacement is rejected. Send metadata changes separately.
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Updated
+    put:
+      tags:
+      - Inventory & Customer Records
+      summary: Update inventory item or stock adjustment (PUT compatibility)
+      description: Same validated atomic stock movement contract as PATCH. Prefer PATCH for stock deltas.
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags:
+      - Inventory & Customer Records
+      summary: Archive an inventory item (admin only)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Archived (availability set false); stock and history retained
+        '403':
+          description: Forbidden
+        '404':
+          description: Item not found
+  /api/inventory/{id}/stock-movements:
+    post:
+      tags:
+      - Inventory & Customer Records
+      summary: Record a stock-in or stock-out movement (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - direction
+              - quantity
+              properties:
+                direction:
+                  type: string
+                  enum:
+                  - IN
+                  - OUT
+                quantity:
+                  type: integer
+                  minimum: 1
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Stock movement saved and audit-logged
+        '409':
+          description: Stock-out exceeds current stock
+  /api/customers:
+    get:
+      tags:
+      - Inventory & Customer Records
+      summary: List customer records (staff/admin)
+      responses:
+        '200':
+          description: Customer directory
+  /api/customers/{id}/orders:
+    get:
+      tags:
+      - Inventory & Customer Records
+      summary: List a customer's unified order history (staff/admin)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Customer order history
+  /api/payments:
+    post:
+      tags:
+      - Orders & Fulfillment
+      summary: Submit or update payment details for an order/transaction
+      description: Records a payment attempt against an existing Water/Laundry order using only columns in the original
+        payments table. Receipt metadata, when supplied, is recorded in audit_logs.details.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - order_id
+              - payment_method
+              properties:
+                order_id:
+                  type: string
+                  format: uuid
+                payment_method:
+                  type: string
+                  enum:
+                  - Cash
+                  - Cash on Delivery (COD)
+                  - GCash Online Payment
+                reference_number:
+                  type: string
+                receipt_url:
+                  type: string
+                  format: uri
+      responses:
+        '201':
+          description: Payment record created
+        '409':
+          description: Payment was already finalized
+        '200':
+          description: Existing pending or rejected payment updated
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: List payment records (staff/admin)
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - all
+          - pending
+          - submitted
+          - verified
+          - rejected
+          - refunded
+      responses:
+        '200':
+          description: Payments with order/customer information, raw payment_status and derived payment_display_status (submitted is shown as pending; cancelled unverified orders as cancelled; paid as verified). Status query filters raw stored payment_status.
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+  /api/payments/{id}:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: Retrieve a payment for an order (owner or staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Payment record
+        '404':
+          description: Payment not found
+  /api/payments/{id}/status:
+    patch:
+      tags:
+      - Orders & Fulfillment
+      summary: Verify or update payment status (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Payment status updated
+      description: Staff/admin verification, rejection or recording an already-issued full refund with note. Maps verified to order paid, refunded to order refunded and rejected to
+        order pending.
+  /api/analytics/overview:
+    get:
+      tags:
+      - Analytics & Audit Logs
+      summary: Admin dashboard overview
+      responses:
+        '200':
+          description: Overview metrics
+  /api/analytics/revenue:
+    get:
+      tags:
+      - Analytics & Audit Logs
+      summary: Revenue report
+      description: data preserves monthly totals; service_breakdown contains verified revenue per service for the selected month (YYYY-MM, Manila time). Printing is null because printing orders are not tracked.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          example: "2026-11"
+      responses:
+        '200':
+          description: Revenue report
+  /api/analytics/services:
+    get:
+      tags:
+      - Analytics & Audit Logs
+      summary: Service report
+      description: data preserves order counts; performance contains completed water gallon units, laundry kilograms, and null pages_printed.
+      responses:
+        '200':
+          description: Water and Laundry service metrics
+  /api/delivery-schedules:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: List scheduled Water/Laundry transactions (staff/admin)
+      description: Returns the staff schedule queue from orders.scheduled_at. It does not publish or reserve shared
+        capacity slots.
+      responses:
+        '200':
+          description: Active scheduled transactions and unscheduled delivery/home-pickup requests
+        '403':
+          description: Staff/admin required
+  /api/delivery-schedules/{id}:
+    patch:
+      tags:
+      - Orders & Fulfillment
+      summary: Update the schedule on an existing order (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Order schedule updated
+    delete:
+      tags:
+      - Orders & Fulfillment
+      summary: Clear the schedule from an existing order (staff/admin)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Order schedule cleared
+  /api/notifications:
+    get:
+      tags:
+      - Orders & Fulfillment
+      summary: List the latest order notifications for the current user
+      parameters:
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+      description: Reads customer notification events stored in audit_logs.details. The laundry-ready notification
+        starts the MasterFile's seven-day pickup period. The storage-fee amount remains unset until specified.
+      responses:
+        '200':
+          description: Notifications
+  /api/notifications/{id}/read:
+    patch:
+      tags:
+      - Orders & Fulfillment
+      summary: Mark a notification audit event as read
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      responses:
+        '200':
+          description: Notification marked read
+  /api/auth/refresh:
+    post:
+      summary: Refresh session
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+        '201':
+          description: Resource created, where applicable
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - refresh_token
+              properties:
+                refresh_token:
+                  type: string
+      tags:
+      - Authentication & Users
+  /api/users:
+    get:
+      summary: List users
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Staff/admin'
+      tags:
+      - Authentication & Users
+    post:
+      summary: Register customer or invite user
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+        '201':
+          description: Resource created, where applicable
+      security:
+      - {}
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - full_name
+              - email
+              properties:
+                full_name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                role:
+                  type: string
+                  enum:
+                  - customer
+                  - staff
+      tags:
+      - Authentication & Users
+  /api/users/{id}:
+    get:
+      summary: Retrieve user profile
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Authentication & Users
+    patch:
+      summary: Update user profile
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Authentication & Users
+    put:
+      summary: Update user profile
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Authentication & Users
+    delete:
+      summary: Deactivate user account (admin only)
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Authentication & Users
+  /api/users/staff:
+    get:
+      summary: List staff
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Admin'
+      tags:
+      - Authentication & Users
+    post:
+      summary: Invite staff
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+        '201':
+          description: Resource created, where applicable
+      description: 'Access: Admin'
+      tags:
+      - Authentication & Users
+  /api/users/staff/{id}:
+    put:
+      summary: Update staff
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Admin'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - Authentication & Users
+  /api/users/customers:
+    get:
+      summary: List customers
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Staff/admin'
+      tags:
+      - Authentication & Users
+  /api/inventory/movements:
+    get:
+      summary: List manual and order-linked stock movements
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Staff/admin'
+      tags:
+      - Inventory & Customer Records
+  /api/audit-logs:
+    get:
+      summary: List paginated audit history
+      responses:
+        '200':
+          description: Successful request
+        '400':
+          description: Invalid request
+        '401':
+          description: Authentication required
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+      description: 'Access: Admin'
+      tags:
+      - Analytics & Audit Logs
+  /api/inventory/{id}/restock:
+    post:
+      tags:
+      - Inventory & Customer Records
+      summary: Restock inventory (staff/admin; convenience route)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - quantity
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 1
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Stock movement saved and audit-logged
+        '409':
+          description: Stock-out exceeds current stock
+      description: Equivalent to POST stock-movements with direction IN.
+  /api/inventory/{id}/stock-out:
+    post:
+      tags:
+      - Inventory & Customer Records
+      summary: Stock-out inventory (staff/admin; convenience route)
+      parameters:
+      - $ref: '#/components/parameters/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - quantity
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 1
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Stock movement saved and audit-logged
+        '409':
+          description: Stock-out exceeds current stock
+      description: Equivalent to POST stock-movements with direction OUT.
+  /health/auth-users:
+    get:
+      tags:
+      - Authentication & Users
+      security: []
+      summary: Check module database connectivity
+      responses:
+        '200':
+          description: Connected
+        '503':
+          description: Database unavailable
+  /health/services:
+    get:
+      tags:
+      - Services & Pricing
+      security: []
+      summary: Check module database connectivity
+      responses:
+        '200':
+          description: Connected
+        '503':
+          description: Database unavailable
+  /health/orders:
+    get:
+      tags:
+      - Orders & Fulfillment
+      security: []
+      summary: Check module database connectivity
+      responses:
+        '200':
+          description: Connected
+        '503':
+          description: Database unavailable
+  /health/inventory:
+    get:
+      tags:
+      - Inventory & Customer Records
+      security: []
+      summary: Check module database connectivity
+      responses:
+        '200':
+          description: Connected
+        '503':
+          description: Database unavailable
+  /health/analytics:
+    get:
+      tags:
+      - Analytics & Audit Logs
+      security: []
+      summary: Check module database connectivity
+      responses:
+        '200':
+          description: Connected
+        '503':
+          description: Database unavailable
+  /config:
+    get:
+      tags:
+      - Orders & Fulfillment
+      security: []
+      summary: Retrieve public laundry and scheduling configuration
+      responses:
+        '200':
+          description: Laundry capacity, pickup deadline, currency and scheduling configuration
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Uuid:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    TransactionSource:
+      type: string
+      enum:
+      - Online
+      - Walk-in
+    ServiceType:
+      type: string
+      enum:
+      - Water
+      - Laundry
+    WaterArrangement:
+      type: string
+      enum:
+      - walk_in_refill_pickup
+      - walk_in_refill_delivery
+      - home_pickup_delivery
+      - home_pickup_station_pickup
+    LaundryArrangement:
+      type: string
+      enum:
+      - drop_off_pickup
+      - drop_off_home_delivery
+      - home_pickup_return_delivery
+      - home_pickup_station_pickup
+    OnlineWaterArrangement:
+      type: string
+      description: The staff-only Walk-in Refill & Pickup option is excluded from the client portal.
+      enum:
+      - walk_in_refill_delivery
+      - home_pickup_delivery
+      - home_pickup_station_pickup
+    OnlineLaundryArrangement:
+      type: string
+      description: The staff-only Drop-off & Pickup option is excluded from the client portal.
+      enum:
+      - drop_off_home_delivery
+      - home_pickup_return_delivery
+      - home_pickup_station_pickup
+    OnlineOrder:
+      type: object
+      required:
+      - service_type
+      - service_arrangement
+      - service_id
+      - payment_method
+      properties:
+        service_type:
+          $ref: '#/components/schemas/ServiceType'
+        transaction_source:
+          type: string
+          const: Online
+          readOnly: true
+          description: Set by the API from the authenticated customer session.
+        service_arrangement:
+          oneOf:
+          - $ref: '#/components/schemas/OnlineWaterArrangement'
+          - $ref: '#/components/schemas/OnlineLaundryArrangement'
+        service_id:
+          type: string
+          format: uuid
+          description: Active Water/Laundry catalog item from public.inventory
+        quantity:
+          type: integer
+          minimum: 1
+          description: Required for Water orders; Bulk refill requires at least 10 gallons and is Walk-in only
+        refill_type:
+          type: string
+          enum:
+          - regular
+          - bulk
+          default: regular
+        weight_kg:
+          type: number
+          exclusiveMinimum: 0
+          description: Required for Laundry; 0.1 to 100000 kg in 0.1 kg increments; each load is at most 7 kg.
+        pickup_address:
+          type: string
+          description: Required for home-pickup arrangements
+        delivery_address:
+          type: string
+          description: Required for arrangements that deliver to the customer
+        scheduled_at:
+          type: [string, 'null']
+          format: date-time
+          description: Optional future ISO-8601 date/time with timezone for all arrangements; omitted or null leaves scheduling to staff. This is a requested time, not a reserved capacity slot.
+        payment_method:
+          type: string
+          enum:
+          - Cash on Delivery (COD)
+          - GCash Online Payment
+        reference_number:
+          type: string
+          description: Required 8–20 digit GCash reference for online bookings.
+        receipt_url:
+          type: string
+          format: uri
+        detergent_id:
+          type: string
+          format: uuid
+          description: Laundry detergent product ID from inventory
+        fabric_conditioner_id:
+          type: string
+          format: uuid
+          description: Laundry conditioner product ID from inventory
+        bleach_requested:
+          type: boolean
+          default: false
+        bleach_id:
+          type: string
+          format: uuid
+          description: Required when bleach_requested is true
+        notes:
+          type: string
+          description: Special fabric instructions or pickup notes
+      description: Customer submits Water or Laundry. The server fixes transaction_source to Online.
+    WalkInTransaction:
+      type: object
+      required:
+      - service_type
+      - service_arrangement
+      - service_id
+      properties:
+        service_type:
+          $ref: '#/components/schemas/ServiceType'
+        transaction_source:
+          type: string
+          const: Walk-in
+          readOnly: true
+        service_arrangement:
+          oneOf:
+          - $ref: '#/components/schemas/WaterArrangement'
+          - $ref: '#/components/schemas/LaundryArrangement'
+        service_id:
+          type: string
+          format: uuid
+        customer_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        customer_name:
+          type: string
+        customer_phone:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          description: Required for Water; Bulk refill requires at least 10 gallons
+        refill_type:
+          type: string
+          enum:
+          - regular
+          - bulk
+          default: regular
+        weight_kg:
+          type: number
+          exclusiveMinimum: 0
+          description: Required for Laundry; capacity is calculated at 7 kg per load
+        pickup_address:
+          type: string
+        delivery_address:
+          type: string
+        scheduled_at:
+          type: [string, 'null']
+          format: date-time
+          description: Optional requested pickup/delivery date and time; staff may schedule later.
+        payment_method:
+          type: string
+          enum:
+          - Cash
+          - Cash on Delivery (COD)
+          - GCash Online Payment
+        reference_number:
+          type: string
+        receipt_url:
+          type: string
+          format: uri
+        detergent_id:
+          type: string
+          format: uuid
+        fabric_conditioner_id:
+          type: string
+          format: uuid
+        bleach_requested:
+          type: boolean
+          default: false
+        bleach_id:
+          type: string
+          format: uuid
+        schedule_notes:
+          type: string
+        notes:
+          type: string
+      description: Staff/admin manually encodes a Walk-in transaction. A customer account is optional.
+    TransactionUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - Pending
+          - In Progress
+          - Out for Delivery
+          - Ready for Station Pickup
+          - Completed
+          - Cancelled
+        note:
+          type: string
+          description: Optional staff note recorded with a status change
+        scheduled_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        notes:
+          type: string
+        service_arrangement:
+          readOnly: true
+          type: string
+          description: Fixed when transaction is created

@@ -1,0 +1,14 @@
+v4.5.4 targeted browser rerun (mock API responses):
+PASS: Water missing addresses and GCash proof blocked; home pickup succeeds without schedule
+PASS: Laundry requires applicable addresses and accepts home pickup without schedule
+PASS: Staff PATCH restock updates low-stock banner and hides service-only actions
+PASS: Staff background stock updates; zero-stock deduction disabled
+PASS: Staff sees unscheduled pickup and sets schedule via PATCH
+PASS: no uncaught Staff JavaScript errors
+PASS: live stock depletion and restocking preserve booking draft
+PASS: live price update and 7.1 kg = two loads
+PASS: global toast, blue/green/red, coalescing, single node, acknowledgement and dismissal
+PASS: successful pending order orange, selection cleared
+PASS: auto-refresh token
+PASS: password rejection retains session; successful change clears and redirects (navigation intercepted)
+PASS: no uncaught JS errors

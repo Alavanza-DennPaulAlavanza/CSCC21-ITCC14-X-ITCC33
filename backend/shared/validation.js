@@ -1,0 +1,10 @@
+'use strict';
+const validEmail = v => typeof v === 'string' && v.trim().length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+const validName = v => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 120 && !/[\x00-\x1f\x7f]/.test(v);
+const validPhone = v => v == null || (typeof v === 'string' && (!v.trim() || /^(?:\+63|0)9\d{9}$/.test(v.trim().replace(/[ ()-]/g,''))));
+const validReference = v => typeof v === 'string' && /^\d{8,20}$/.test(v.trim());
+const numeric = v => (typeof v==='number'||(typeof v==='string'&&v.trim()!==''&&/^\d+(?:\.\d+)?$/.test(v.trim()))) && Number.isFinite(Number(v));
+const stockQuantity = v => numeric(v) && Number.isSafeInteger(Number(v)) && Number(v)>=0 && Number(v)<=2147483647;
+const money = v => numeric(v) && Number(v)>=0 && Number(v)<=99999999.99 && Math.abs(Number(v)*100-Math.round(Number(v)*100))<0.00001;
+const weight = v => numeric(v) && Number(v)>=0.1 && Number(v)<=100000 && Math.abs(Number(v)*10-Math.round(Number(v)*10))<0.000001;
+module.exports={validEmail,validName,validPhone,validReference,numeric,stockQuantity,money,weight};

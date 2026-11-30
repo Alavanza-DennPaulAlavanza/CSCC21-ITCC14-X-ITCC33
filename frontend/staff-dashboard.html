@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alavanza Commercial Space - Staff Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="stylesa.css">
+  <link rel="stylesheet" href="portal-logout.css">
+</head>
+<body class="acs-staff">
+
+  <!-- TOP HEADER -->
+  <header class="top-nav">
+    <div class="brand">
+      <div class="brand-logo">
+        <i class="fa-solid fa-water"></i>
+      </div>
+      <div>
+        <h1 class="brand-title">Alavanza Commercial</h1>
+        <p class="brand-subtitle">WATER • LAUNDRY • PRINTING</p>
+      </div>
+    </div>
+
+    <div class="user-profile">
+      <div class="user-info">
+        <span class="user-name">Staff User</span>
+        <span class="user-role">Operations Staff</span>
+      </div>
+      <div class="avatar">
+        <i class="fa-solid fa-circle-user"></i>
+      </div>
+      <button class="logout-btn" id="staff-logout-button" title="Sign out">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-section-title">STAFF MENU</div>
+      <ul class="nav-list">
+        <li class="nav-item active" onclick="showSection('orders', this)">
+          <i class="fa-solid fa-receipt"></i> <span>Order Management</span>
+        </li>
+        <li class="nav-item" onclick="showSection('payments', this)">
+          <i class="fa-solid fa-money-bill-transfer"></i> <span>Payment Management</span>
+        </li>
+        <li class="nav-item" onclick="showSection('services', this)">
+          <i class="fa-solid fa-tags"></i> <span>Services & Prices</span>
+        </li>
+        <li class="nav-item" onclick="showSection('customers', this)">
+          <i class="fa-solid fa-users"></i> <span>Customer Records</span>
+        </li>
+        <li class="nav-item" onclick="showSection('schedules', this)">
+          <i class="fa-solid fa-truck-ramp-box"></i> <span>Delivery Schedules</span>
+        </li>
+        <li class="nav-item" onclick="showSection('inventory', this)">
+          <i class="fa-solid fa-boxes-stacked"></i> <span>Supply Inventory</span>
+        </li>
+
+      </ul>
+
+      <div class="services-widget">
+        <div class="widget-title">Service Highlights</div>
+        <div class="service-pills">
+          <div class="pill"><i class="fa-solid fa-droplet"></i> Water Refilling</div>
+          <div class="pill"><i class="fa-solid fa-shirt"></i> Laundry Care</div>
+          <div class="pill"><i class="fa-solid fa-print"></i> Quick Printing</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+      <div id="staff-message" class="staff-message" role="status" aria-live="polite"></div>
+
+      <!-- ORDER MANAGEMENT -->
+      <section id="orders-section" class="section-pane active">
+        <div class="pane-header">
+          <div>
+            <h2>Order Management</h2>
+            <p>View, update, and manage incoming customer service orders</p>
+          </div>
+          <button class="action-btn primary" onclick="openModal('new-order-modal')">
+            <i class="fa-solid fa-plus"></i> Create New Order
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="order-search" type="text" placeholder="Search by Order ID or Customer Name...">
+          </div>
+          <div class="filter-group">
+            <select id="order-service-filter">
+              <option value="ALL">All Services</option>
+              <option value="Water">Water Refilling</option>
+              <option value="Laundry">Laundry Service</option>
+              
+            </select>
+            <select id="order-status-filter">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Ready for Station Pickup">Ready for Station Pickup</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Details</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body"><tr><td colspan="7">Loading orders…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAYMENT MANAGEMENT -->
+      <section id="payments-section" class="section-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Payment Management</h2>
+            <p>Review COD and GCash payments and record verification decisions</p>
+          </div>
+          <button class="action-btn secondary" type="button" onclick="loadPayments()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="payment-search" type="text" placeholder="Search order, customer, reference..."></div>
+          <div class="filter-group"><select id="payments-status-filter"><option value="ALL">All Payment Statuses</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="refunded">Refunded</option></select></div>
+        </div>
+        <div class="table-card"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Service</th><th>Method / Reference</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="payments-table-body"><tr><td colspan="7">Loading payments…</td></tr></tbody></table></div>
+      </section>
+
+      <!-- SERVICES & PRICES -->
+      <section id="services-section" class="section-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Services & Pricing Catalog</h2>
+            <p>Configure pricing, units, and availability for business offerings</p>
+          </div>
+          <button class="action-btn primary" onclick="openModal('new-service-modal')">
+            <i class="fa-solid fa-plus"></i> Add New Service
+          </button>
+        </div>
+
+        <div class="services-grid" id="services-grid">
+          <div class="service-card">
+            <div>
+              <div class="service-card-header">
+                <div class="service-icon"><i class="fa-solid fa-droplet"></i></div>
+                <span class="status-badge ready">Water Refilling</span>
+              </div>
+              <h4>5-Gallon Container Refill</h4>
+              <div class="service-price">₱35.00 <span style="font-size:0.75rem; color:var(--text-muted);">per container</span></div>
+            </div>
+            <div style="margin-top: 1rem;">
+              <button class="action-btn secondary sm"><i class="fa-solid fa-pen"></i> Update Price</button>
+            </div>
+          </div>
+          <div class="service-card">
+            <div>
+              <div class="service-card-header">
+                <div class="service-icon"><i class="fa-solid fa-shirt"></i></div>
+                <span class="status-badge ready">Laundry</span>
+              </div>
+              <h4>Wash & Fold Service</h4>
+              <div class="service-price">₱40.00 <span style="font-size:0.75rem; color:var(--text-muted);">per kg</span></div>
+            </div>
+            <div style="margin-top: 1rem;">
+              <button class="action-btn secondary sm"><i class="fa-solid fa-pen"></i> Update Price</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMER RECORDS -->
+      <section id="customers-section" class="section-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Customer Directory</h2>
+            <p>Maintain registered customer accounts and order histories</p>
+          </div>
+          <button class="action-btn primary" onclick="openModal('new-customer-modal')">
+            <i class="fa-solid fa-user-plus"></i> Add Customer
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="customer-search" type="text" placeholder="Search by name, phone, or email...">
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Full Name</th>
+                <th>Contact Phone</th>
+                <th>Email Address</th>
+                <th>Address</th>
+                <th>Total Orders</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customers-table-body"><tr><td colspan="7">Loading customers…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DELIVERY SCHEDULES -->
+      <section id="schedules-section" class="section-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Delivery & Pickup Schedule</h2>
+            <p>Manage order dispatch, fulfillment status, and delivery routes</p>
+          </div>
+        </div>
+
+        <div class="schedules-grid">
+          <div class="schedule-card">
+            <h3><i class="fa-solid fa-truck-fast"></i> Delivery & Home Pickup Queue</h3>
+            <div class="schedule-list" id="delivery-schedule-list"><p class="small-muted">Loading schedules…</p>
+            </div>
+          </div>
+          <div class="schedule-card">
+            <h3><i class="fa-solid fa-box-archive"></i> Station Pickup Queue</h3>
+            <div class="schedule-list" id="pickup-schedule-list"><p class="small-muted">Loading schedules…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUPPLY INVENTORY (WATER, LAUNDRY, PRINTING) -->
+      <section id="inventory-section" class="section-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Supply Inventory Management</h2>
+            <p>Track Laundry, Water Refilling, and Printing supplies — stock deductions handled by backend</p>
+          </div>
+          <div style="display: flex; gap: 0.6rem;">
+            <button class="action-btn secondary" onclick="openModal('log-usage-modal')">
+              <i class="fa-solid fa-minus"></i> Record Usage
+            </button>
+            <button class="action-btn primary" onclick="openModal('new-inventory-modal')">
+              <i class="fa-solid fa-plus"></i> Add Supply Item
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 1.5rem;">
+          <div class="kpi-card">
+            <div class="kpi-icon cyan"><i class="fa-solid fa-droplet"></i></div>
+            <div class="kpi-details">
+              <span class="kpi-label">Water Refilling Supplies</span>
+              <span class="kpi-value" id="water-inventory-count">—</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fa-solid fa-shirt"></i></div>
+            <div class="kpi-details">
+              <span class="kpi-label">Laundry Supplies</span>
+              <span class="kpi-value" id="laundry-inventory-count">—</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-print"></i></div>
+            <div class="kpi-details">
+              <span class="kpi-label">Printing Supplies</span>
+              <span class="kpi-value" id="printing-inventory-count">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="inventory-stock-alert" class="staff-message" role="status" aria-live="polite"></div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="inventory-search" type="text" placeholder="Search supply name...">
+          </div>
+          <div class="filter-group">
+            <select id="inventory-service-filter">
+              <option value="ALL">All Services</option>
+              <option value="Water">Water Refilling</option>
+              <option value="Laundry">Laundry</option>
+              <option value="Printing">Printing</option>
+            </select>
+            <select id="inventory-status-filter">
+              <option value="ALL">All Stock Statuses</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low / Running Out</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item Code</th>
+                <th>Supply Name</th>
+                <th>Category</th>
+                <th>Current Quantity</th>
+                <th>Threshold Limit</th>
+                <th>Stock Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body"><tr><td colspan="7">Loading inventory…</td></tr></tbody>
+          </table>
+        </div>
+
+        <!-- Recent Stock Movements Feed -->
+        <div class="analytics-card" style="margin-top: 1.5rem;">
+          <h3><i class="fa-solid fa-clock-rotate-left text-cyan"></i> Recent Stock Movements</h3>
+          <ul class="stats-summary-list" id="inventory-movements-body"><li>Loading inventory records…</li></ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="log-usage-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Record Used Supply Item</h3>
+        <button class="close-btn" onclick="closeModal('log-usage-modal')">&times;</button>
+      </div>
+      <form id="stock-movement-form">
+        <div class="form-group">
+          <label>Service Category</label>
+          <select name="service_type" required>
+            <option value="Water">Water</option>
+            <option value="Laundry">Laundry</option>
+            <option value="Printing">Printing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Supply Item</label>
+          <select id="movement-item-id" name="item_id" required>
+            <option value="">Loading inventory items…</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Quantity Used (to Deduct)</label>
+            <input name="quantity" type="number" step="1" min="1" placeholder="e.g. 2" required />
+          </div>
+          <div class="form-group">
+            <label>Order / Job Reference (Optional)</label>
+            <input name="note" type="text" placeholder="Reason / order reference (optional)" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="action-btn secondary" onclick="closeModal('log-usage-modal')">Cancel</button>
+          <button type="submit" class="action-btn primary">Confirm Deduction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="new-inventory-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Supply Item</h3>
+        <button class="close-btn" onclick="closeModal('new-inventory-modal')">&times;</button>
+      </div>
+      <form id="new-inventory-form">
+        <div class="form-group">
+          <label>Service Category</label>
+          <select name="service_type" required>
+            <option value="Water">Water</option>
+            <option value="Laundry">Laundry</option>
+            <option value="Printing">Printing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Supply Name</label>
+          <input name="item_name" type="text" placeholder="e.g. Commercial Bleach" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Quantity</label>
+            <input name="stock_quantity" type="number" step="1" min="0" placeholder="50" required />
+          </div>
+          <div class="form-group">
+            <label>Low-stock threshold</label>
+            <input type="text" value="Configured by backend (default: 5 units)" disabled />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Selling Price (optional, 0 for supplies)</label>
+          <input name="selling_price" type="number" step="0.01" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Category (optional)</label>
+          <input name="category" type="text" placeholder="e.g. detergent / paper / gallon" />
+        </div>
+        <div class="form-group">
+          <label>Unit Label</label>
+          <input name="unit" type="text" placeholder="e.g. liters / pcs / reams" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="action-btn secondary" onclick="closeModal('new-inventory-modal')">Cancel</button>
+          <button type="submit" class="action-btn primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="logout-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="staff-logout-title">
+    <div class="logout-modal-card">
+      <div class="logout-modal-header"><h2 id="staff-logout-title">Signed Out</h2><button type="button" class="logout-modal-close" aria-label="Close modal" onclick="window.location.replace('./index.html')" hidden>×</button></div>
+      <div class="logout-modal-body"><div class="logout-check-badge" aria-hidden="true">✓</div><h3>You have logged out</h3><p>Thank you for using Alavanza Commercial Space Portal.</p></div>
+      <a href="index.html" class="logout-signin-btn" onclick="event.preventDefault(); window.location.replace('./index.html')">Sign Back In</a>
+    </div>
+  </div>
+
+  <a class="staff-chat-link staff-chat-fab" id="staff-chat-link" href="https://dashboard.tawk.to/" target="_blank" rel="noopener noreferrer" hidden aria-label="Open live customer support agent inbox (new tab)" title="Customer Support Chat — opens Tawk.to agent inbox"><i class="fa-solid fa-comments" aria-hidden="true"></i><span class="staff-chat-label">Chat</span></a>
+  <script src="acs-config.js"></script>
+    <script src="script.js"></script>
+  <script src="session-logout.js"></script>
+  <script src="staff-api.js"></script>
+</body>
+</html>

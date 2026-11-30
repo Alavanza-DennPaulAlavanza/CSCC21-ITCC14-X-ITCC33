@@ -1,0 +1,5 @@
+
+> acs-integrated-backend@1.0.0 check
+> node tests/checkSyntax.js
+
+Checked 45 JavaScript files/inline scripts; 0 syntax failures.
