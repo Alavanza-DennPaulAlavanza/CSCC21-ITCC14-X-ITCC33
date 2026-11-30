@@ -25,13 +25,13 @@
 
     <div class="user-profile">
       <div class="user-info">
-        <span class="user-name">Admin Manager</span>
-        <span class="user-role">System Administrator</span>
+        <span class="user-name" id="admin-user-name">Admin Manager</span>
+        <span class="user-role" id="admin-user-role">System Administrator</span>
       </div>
       <div class="avatar">
         <i class="fa-solid fa-circle-user"></i>
       </div>
-      <button class="logout-btn" onclick="window.location.href='./index.html'" title="Sign out">
+      <button class="logout-btn" id="admin-logout-btn" type="button" title="Sign out">
         <i class="fa-solid fa-right-from-bracket"></i> Logout
       </button>
     </div>
@@ -63,15 +63,22 @@
     </aside>
 
     <main class="content">
+      <div id="admin-message" class="staff-message" role="status" aria-live="polite"></div>
 
+      <!-- EXECUTIVE ANALYTICS -->
       <section id="analytics-section" class="section-pane active">
         <div class="pane-header">
           <div>
             <h2>Executive Overview & Analytics</h2>
             <p>Monitor revenue performance, service distribution, and store metrics</p>
           </div>
-          <div class="date-badge">
-            <i class="fa-solid fa-calendar-day"></i> Today: <span id="current-date-str"></span>
+          <div style="display:flex; gap:0.6rem; align-items:center;">
+            <button class="action-btn secondary" type="button" onclick="loadAnalytics(true)">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+            <div class="date-badge">
+              <i class="fa-solid fa-calendar-day"></i> Today: <span id="current-date-str"></span>
+            </div>
           </div>
         </div>
 
@@ -80,77 +87,56 @@
             <div class="kpi-icon blue"><i class="fa-solid fa-coins"></i></div>
             <div class="kpi-details">
               <span class="kpi-label">Total Monthly Revenue</span>
-              <span class="kpi-value">₱124,500.00</span>
+              <span class="kpi-value" id="kpi-monthly-revenue">—</span>
             </div>
           </div>
           <div class="kpi-card">
             <div class="kpi-icon green"><i class="fa-solid fa-boxes-packing"></i></div>
             <div class="kpi-details">
               <span class="kpi-label">Active Orders</span>
-              <span class="kpi-value">14</span>
+              <span class="kpi-value" id="kpi-active-orders">—</span>
             </div>
           </div>
           <div class="kpi-card">
             <div class="kpi-icon orange"><i class="fa-solid fa-users-viewfinder"></i></div>
             <div class="kpi-details">
               <span class="kpi-label">Total Clients</span>
-              <span class="kpi-value">128</span>
+              <span class="kpi-value" id="kpi-total-clients">—</span>
             </div>
           </div>
           <div class="kpi-card">
             <div class="kpi-icon cyan"><i class="fa-solid fa-truck-check"></i></div>
             <div class="kpi-details">
               <span class="kpi-label">Completed Fulfillment</span>
-              <span class="kpi-value">342</span>
+              <span class="kpi-value" id="kpi-completed-orders">—</span>
             </div>
           </div>
         </div>
 
         <div class="analytics-row">
           <div class="analytics-card flex-2">
-            <h3>Revenue Distribution by Service</h3>
-            <div class="revenue-bars">
-              <div class="revenue-bar-item">
-                <div class="bar-label">
-                  <span><i class="fa-solid fa-droplet text-cyan"></i> Water Refilling</span>
-                  <strong>₱56,000.00</strong>
-                </div>
-                <div class="bar-track"><div class="bar-fill cyan-fill" style="width: 45%;"></div></div>
-              </div>
-              <div class="revenue-bar-item">
-                <div class="bar-label">
-                  <span><i class="fa-solid fa-shirt text-blue"></i> Laundry Care</span>
-                  <strong>₱43,500.00</strong>
-                </div>
-                <div class="bar-track"><div class="bar-fill blue-fill" style="width: 35%;"></div></div>
-              </div>
-              <div class="revenue-bar-item">
-                <div class="bar-label">
-                  <span><i class="fa-solid fa-print text-purple"></i> Document Printing</span>
-                  <strong>₱25,000.00</strong>
-                </div>
-                <div class="bar-track"><div class="bar-fill purple-fill" style="width: 20%;"></div></div>
-              </div>
+            <h3>Monthly Revenue Trend</h3>
+            <div class="revenue-bars" id="revenue-bars-container">
+              <p class="small-muted">Loading revenue analytics…</p>
             </div>
           </div>
           <div class="analytics-card flex-1">
             <h3>Service Performance Breakdown</h3>
-            <ul class="stats-summary-list">
-              <li><span>Water Gallons Sold:</span> <strong>1,600 containers</strong></li>
-              <li><span>Laundry Weight Processed:</span> <strong>1,087 kg</strong></li>
-              <li><span>Pages Printed:</span> <strong>5,000 pages</strong></li>
+            <ul class="stats-summary-list" id="service-breakdown-list">
+              <li>Loading service metrics…</li>
             </ul>
           </div>
         </div>
       </section>
 
+      <!-- STAFF MANAGEMENT -->
       <section id="staff-mgmt-section" class="section-pane">
         <div class="pane-header">
           <div>
             <h2>Staff Account Management</h2>
             <p>Manage system permissions, staff accounts, and access roles</p>
           </div>
-          <button class="action-btn primary" onclick="openModal('new-staff-modal')">
+          <button class="action-btn primary" type="button" onclick="openModal('new-staff-modal')">
             <i class="fa-solid fa-user-shield"></i> Add Staff Account
           </button>
         </div>
@@ -162,31 +148,28 @@
                 <th>Staff ID</th>
                 <th>Full Name</th>
                 <th>Email</th>
-                <th>Assigned Role</th>
+                <th>Phone / Role</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>STF-01</strong></td>
-                <td>Abby Cailing</td>
-                <td>abby@alavanza.com</td>
-                <td><span class="status-badge in-progress">Store Supervisor</span></td>
-                <td><span class="status-badge ready">Active</span></td>
-                <td><button class="action-btn secondary sm">Edit</button></td>
-              </tr>
+            <tbody id="staff-table-body">
+              <tr><td colspan="6">Loading staff accounts…</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
+      <!-- SYSTEM AUDIT LOGS -->
       <section id="audit-logs-section" class="section-pane">
         <div class="pane-header">
           <div>
             <h2>System Audit Logs</h2>
             <p>Track operational updates, price changes, and order status activities</p>
           </div>
+          <button class="action-btn secondary" type="button" onclick="loadAuditLogs(1)">
+            <i class="fa-solid fa-rotate"></i> Refresh Logs
+          </button>
         </div>
 
         <div class="table-card">
@@ -195,27 +178,87 @@
               <tr>
                 <th>Timestamp</th>
                 <th>User</th>
-                <th>Action performed</th>
+                <th>Action Performed</th>
                 <th>Module</th>
                 <th>Log Details</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>2026-11-10 16:30</td>
-                <td><strong>Abby Cailing</strong></td>
-                <td>Created New Order</td>
-                <td>Order Mgmt</td>
-                <td>Order ORD-1005 created for Alex Neri</td>
-              </tr>
+            <tbody id="audit-logs-table-body">
+              <tr><td colspan="5">Loading audit logs…</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <span class="small-muted" id="audit-pagination-info">Page 1</span>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="action-btn secondary sm" id="audit-prev-btn" type="button" disabled>Previous</button>
+            <button class="action-btn secondary sm" id="audit-next-btn" type="button" disabled>Next</button>
+          </div>
         </div>
       </section>
 
     </main>
   </div>
 
+  <!-- CREATE STAFF MODAL -->
+  <div id="new-staff-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Invite New Staff Account</h3>
+        <button type="button" class="close-btn" onclick="closeModal('new-staff-modal')">&times;</button>
+      </div>
+      <form id="new-staff-form">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" placeholder="e.g. Juan Dela Cruz" required />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="staff@alavanza.com" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number (Optional)</label>
+          <input type="text" name="phone" placeholder="e.g. 09171234567" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="action-btn secondary" onclick="closeModal('new-staff-modal')">Cancel</button>
+          <button type="submit" class="action-btn primary">Send Staff Invite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT STAFF MODAL -->
+  <div id="edit-staff-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Staff Account</h3>
+        <button type="button" class="close-btn" onclick="closeModal('edit-staff-modal')">&times;</button>
+      </div>
+      <form id="edit-staff-form">
+        <input type="hidden" name="id" id="edit-staff-id" />
+        <div class="form-group">
+          <label>Email Address (Read-only)</label>
+          <input type="email" id="edit-staff-email" disabled />
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" id="edit-staff-name" required />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" name="phone" id="edit-staff-phone" placeholder="09171234567" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="action-btn secondary" onclick="closeModal('edit-staff-modal')">Cancel</button>
+          <button type="submit" class="action-btn primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOGOUT MODAL -->
   <div id="logout-modal" class="modal-overlay">
     <div class="modal-card logout-card">
       <div class="modal-header">
@@ -229,14 +272,12 @@
         <p style="color: var(--text-muted); font-size: 0.85rem;">Thank you for using Alavanza Commercial Space Portal.</p>
       </div>
       <div class="modal-actions" style="justify-content: center; margin-top: 1rem;">
-        <button class="action-btn primary" style="width: 100%;" onclick="closeModal('logout-modal')">Sign Back In</button>
+        <button class="action-btn primary" style="width: 100%;" onclick="window.location.href='./index.html'">Sign Back In</button>
       </div>
     </div>
   </div>
 
-    <script src="./script.js"></script>
-</body>
-
   <script src="script.js"></script>
+  <script src="admin-api.js"></script>
 </body>
 </html>
