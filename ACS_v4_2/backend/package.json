@@ -1,0 +1,18 @@
+{
+  "name": "acs-integrated-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-process ACS API server with modular route groups",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check auth-users-api/server.js && node --check auth-users-api/routes/authRoutes.js && node --check auth-users-api/routes/userRoutes.js && node --check auth-users-api/controllers/authController.js && node --check auth-users-api/controllers/userController.js && node --check shared/authMiddleware.js && node --check shared/serverConfig.js && node --check shared/supabase.js && node --check shared/pricing.js && node --check shared/audit.js && node --check shared/paymentRules.js && node --check shared/orderInventory.js && node --check shared/health.js && node --check services-pricing-api/server.js && node --check analytics-audit-api/server.js && node --check orders-fulfillment-api/server.js && node --check inventory-customer-api/server.js && node --check tests/pricing.test.js && node --check tests/health.test.js && node --check tests/audit.test.js && node --check tests/paymentRules.test.js && node --check tests/staffDashboard.test.js && node --check tests/table-dependencies.test.js && node --check tests/orderInventory.test.js && node --check ../frontend/script.js && node --check ../frontend/customer.js && node --check ../frontend/chat-api.js && node --check ../frontend/staff-api.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
