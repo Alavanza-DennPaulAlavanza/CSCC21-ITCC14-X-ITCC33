@@ -11,6 +11,7 @@
 - **Database & Auth:** Supabase (PostgreSQL, JWT Authentication, Row Level Security)
 
 ## Team & Course Info
+- **Team** Abegail & Friends
 - **Frontend** Abegail P. Cailing & Mary Geraldine B. Galang
 - **Backend** Yassin L. Unte & John Daniel C. Dalaota
 - **Database** Denn Paul M. Alavanza
