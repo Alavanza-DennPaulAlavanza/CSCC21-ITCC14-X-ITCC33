@@ -1,14 +1,18 @@
-# AHA MANI IBUTANG SA LIVE CHAT?
+# Web-Based Integrated Water & Laundry Services (Alavanza Commercial Space)
 
-# CLIENT PANEL, LITTLE GUIDE
-# LAUNDRY:
-* ONCE THE USER HITS THE MAXIMUM LOAD THEIR SHOULD BE A POP UP, INDICATING/TELLING THEM THAT THEY HIT THE MAXIMUM KG OR SOMETHING
-* CALCULATE THE TOTAL AMOUNT
-* ONCE SUBMITTED ANOTHER POP UP MESSAGE SHOULD BE SHOWN, INDICATING/TELLING THEM ORDER PENDING APPROVAL FROM ADMIN OR STAFF?
+## Branch & Current Integration Status
+- **Active Working Branch:** 'branch-finaldraft" (all recent updates and working files are pushed here)
+- **What's Connected:** The **Customer** and **Staff** portals are connected to our **Supabase** database and supporting project components.
+- **What's Pending:** The **Admin** side is not yet integrated with the rest of the system.
 
-# WATER: 
-* ONCE SUBMITTED ANOTHER POP UP MESSAGE SHOULD BE SHOWN, INDICATING/TELLING THEM ORDER PENDING APPROVAL FROM ADMIN OR STAFF?
-* ADD NOTIF MESSAGE ONCE THE ADMIN APPROVE THE ORDER
+## Tech Stack
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend / API Layer:** Node.js, Express (RESTful API following Richardson Maturity Model Level 2)
+- **Database & Auth:** Supabase (PostgreSQL, JWT Authentication, Row Level Security)
 
-#PRINTING:
-???
+## Team & Course Info
+- **Frontend** Abegail P. Cailing & Mary Geraldine B. Galang
+- **Backend** Yassin L. Unte & John Daniel C. Dalaota
+- **Database** Denn Paul M. Alavanza
+- **Course:** ITCC 14 – Integrative Programming and Technologies 
+- **Instructor:** William James M. Mabelin
