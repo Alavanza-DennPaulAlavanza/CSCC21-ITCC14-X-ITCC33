@@ -1,6 +1,6 @@
 'use strict';
 
-const ACS_API_BASE = window.ACS_API_BASE || 'http://localhost:3000';
+var ACS_API_BASE = window.ACS_API_BASE || 'http://localhost:3000';
 const ACS_TOKEN_KEY = 'acs_access_token';
 const ACS_REFRESH_KEY = 'acs_refresh_token';
 const ACS_USER_KEY = 'acs_user';
