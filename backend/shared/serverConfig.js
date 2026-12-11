@@ -6,11 +6,8 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5500,http:
     .filter(Boolean);
 
 const corsOptions = {
-    origin(origin, callback) {
-        // Postman/curl requests have no Origin header; browser origins must be allow-listed.
-        if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error('Origin is not allowed by CORS.'));
-    },
+    origin: true,
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     optionsSuccessStatus: 204
