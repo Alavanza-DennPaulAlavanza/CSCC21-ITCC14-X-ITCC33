@@ -1,9 +1,9 @@
 'use strict';
 
-var ACS_API_BASE = window.ACS_API_BASE || 'http://localhost:3000';
-const ACS_TOKEN_KEY = 'acs_access_token';
-const ACS_REFRESH_KEY = 'acs_refresh_token';
-const ACS_USER_KEY = 'acs_user';
+window.ACS_API_BASE = window.ACS_API_BASE || 'http://localhost:3000';
+window.ACS_TOKEN_KEY = window.ACS_TOKEN_KEY || 'acs_access_token';
+window.ACS_REFRESH_KEY = window.ACS_REFRESH_KEY || 'acs_refresh_token';
+window.ACS_USER_KEY = window.ACS_USER_KEY || 'acs_user';
 
 function showSection(sectionId, clickedEl) {
   document.querySelectorAll('.section-pane').forEach(section => {
