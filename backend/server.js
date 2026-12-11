@@ -16,7 +16,15 @@ if (process.env.ACS_REQUEST_LOG === '1') app.use((req, res, next) => {
     res.on('finish', () => console.log(`[ACS] ${method} ${path} ${res.statusCode} - ${Date.now()-start}ms`));
     next();
 });
-app.use(cors(corsOptions));
+app.use(cors({
+    origin: [
+        'http://localhost:5500',
+        'http://127.0.0.1:5500',
+        'http://localhost:3000',
+        'https://alavanzacommercialspace.netlify.app'
+    ],
+    credentials: true
+}));
 app.use((req,res,next)=>{if(req.path.startsWith('/api/'))res.set('Cache-Control','no-store');next();});
 app.use(express.json({ limit: '1mb' }));
 
